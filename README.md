@@ -72,7 +72,7 @@ Run `npm run test:rls` for an isolated PostgreSQL policy test using PGlite. It a
 
 After the initial workspace migration, run [the task comments migration](supabase/migrations/20261206152348_task_comments.sql) once in the Supabase SQL Editor. Existing installations only need this additional migration.
 
-Open a saved task from a board list or the sidebar. Owners and members can post a comment with **Post comment**, independently of **Save changes**. Viewers can read the discussion. Each entry shows the signed-in author's email and posting time. Open the task again or choose **Refresh comments** to see the latest 50 entries. Comments follow a task when it moves and are removed when the task is deleted. Comments require a signed-in shared workspace.
+Select **Comments** on a board card or the speech bubble beside a sidebar task to open its discussion. Each board card previews the latest comment and its author. Owners and members can post a comment with **Post comment**, independently of **Save changes**. Viewers can read the discussion. Each entry shows the signed-in author's email and posting time. Open the task again or choose **Refresh comments** to see the latest 50 entries. Comments follow a task when it moves and are removed when the task is deleted. Comments require a signed-in shared workspace.
 
 ## Try the demo
 

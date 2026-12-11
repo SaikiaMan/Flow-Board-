@@ -1485,3 +1485,20 @@ form textarea {
 .task-comments li { padding: .65rem 0; border-top: 1px solid #ecebf0; overflow-wrap: anywhere; }
 .task-comments time { font-size: .75rem; color: var(--muted); }
 .task-comments li p { white-space: pre-wrap; margin: .25rem 0 0; }
+.task-file-row { display: flex; align-items: center; }
+.task-file-row .task-file { flex: 1; min-width: 0; }
+.card-discussion {
+  display: grid;
+  gap: .3rem;
+  width: 100%;
+  min-height: 44px;
+  padding: .55rem .75rem;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  align-content: center;
+}
+.card-discussion:hover, .card-discussion:focus-visible { background: #f7f5fc; }
+.discussion-label { display: flex; align-items: center; gap: .4rem; color: var(--accent); font-size: .78rem; font-weight: 600; }
+.comment-preview { min-width: 0; font-size: .8rem; overflow-wrap: anywhere; }
+.comment-preview strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.comment-preview > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }

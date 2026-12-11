@@ -14,6 +14,7 @@ import {
   CircleDot,
   Ellipsis,
   GripVertical,
+  MessageSquare,
   Plus,
   Pencil,
   Eye,
@@ -23,8 +24,11 @@ import {
 } from "lucide-react";
 import type { Card, List } from "../lib/board";
 import { localDate } from "../lib/board";
+import type { ThreadComment } from "./useCommentPreviews";
 
 function Task({
+  latest,
+  discuss,
   card,
   done,
   readOnly,
@@ -33,6 +37,8 @@ function Task({
   assign,
   edit,
 }: {
+  latest?: ThreadComment;
+  discuss?: () => void;
   card: Card;
   done: boolean;
   readOnly: boolean;
@@ -127,6 +133,14 @@ function Task({
           label={"Assignees for " + card.title}
         />
       )}
+      {discuss && <button type="button" className="card-discussion" onClick={discuss}
+        aria-label={"Comments on " + card.title} aria-haspopup="dialog">
+        <span className="discussion-label"><MessageSquare size={15} aria-hidden="true" /> Comments</span>
+        {latest && <span className="comment-preview">
+          <strong>{latest.author_email}</strong>
+          <span>{latest.body}</span>
+        </span>}
+      </button>}
       <footer>
         <span className={late ? "date late" : "date"}>
           <CalendarDays size={14} />
@@ -153,6 +167,8 @@ function Task({
   );
 }
 export default function BoardList({
+  latest,
+  onDiscuss,
   list,
   filtering,
   readOnly,
@@ -164,6 +180,8 @@ export default function BoardList({
   onComplete,
 }: {
   list: List;
+  latest: Record<string, ThreadComment>;
+  onDiscuss?: (card: Card) => void;
   filtering: boolean;
   readOnly: boolean;
   workers: string[];
@@ -207,6 +225,8 @@ export default function BoardList({
       >
         {cards.map((c) => (
           <Task
+            latest={latest[c.id]}
+            discuss={onDiscuss ? () => onDiscuss(c) : undefined}
             key={c.id}
             readOnly={readOnly}
             card={c}

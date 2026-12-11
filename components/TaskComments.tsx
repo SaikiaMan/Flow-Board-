@@ -1,16 +1,15 @@
 import { useEffect, useState } from "react";
 import { reason, supabase, type SharedAccess } from "../lib/cloud";
 
-type Comment = {
-  id: string;
-  author_email: string;
-  created_at: string;
-  body: string;
-};
+import type { ThreadComment } from "./useCommentPreviews";
 const columns = "id,author_email,created_at,body";
 
-export default function TaskComments({ cloud, cardId }: { cloud: SharedAccess; cardId: string }) {
-  const [comments, setComments] = useState<Comment[]>([]);
+export default function TaskComments({ cloud, cardId, update }: {
+  cloud: SharedAccess;
+  cardId: string;
+  update: (entries: [string, ThreadComment][]) => void;
+}) {
+  const [comments, setComments] = useState<ThreadComment[]>([]);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -25,7 +24,10 @@ export default function TaskComments({ cloud, cardId }: { cloud: SharedAccess; c
           .eq("workspace_id", cloud.id).eq("card_id", cardId)
           .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(50);
         if (error) throw error;
-        if (active) setComments(data);
+        if (active) {
+          setComments(data);
+          if (data[0]) update([[cardId, data[0]]]);
+        }
       } catch (e) {
         if (active) setError("Could not load comments. " + reason(e));
       } finally {
@@ -34,7 +36,7 @@ export default function TaskComments({ cloud, cardId }: { cloud: SharedAccess; c
     }
     void load();
     return () => { active = false; };
-  }, [cloud.id, cardId, refresh]);
+  }, [cloud.id, cardId, refresh, update]);
 
   async function post(event: React.FormEvent) {
     event.preventDefault();
@@ -47,6 +49,7 @@ export default function TaskComments({ cloud, cardId }: { cloud: SharedAccess; c
         .select(columns).single();
       if (error) throw error;
       setComments(previous => [data, ...previous].slice(0, 50));
+      update([[cardId, data]]);
       setDraft("");
     } catch (e) {
       setError("Could not post your comment. " + reason(e));

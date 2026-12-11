@@ -35,6 +35,7 @@ import {
 import BoardList from "../components/BoardList";
 import Editor, { type EditTarget, type Fields } from "../components/Editor";
 import TaskComments from "../components/TaskComments";
+import useCommentPreviews from "../components/useCommentPreviews";
 import Summary from "../components/Summary";
 import {
   type Workspace,
@@ -68,6 +69,7 @@ function WorkspaceView({ cloud }: { cloud?: SharedAccess }) {
   const saving = useRef(false);
   const [pending, setPending] = useState(false);
   const [saveError, setSaveError] = useState("");
+  const [discussion, setDiscussion] = useState<Card | null>(null);
 
   const [space, setSpace] = useState<Workspace | null>(cloud?.space ?? null),
     [storage, setStorage] = useState(""),
@@ -138,6 +140,7 @@ function WorkspaceView({ cloud }: { cloud?: SharedAccess }) {
   );
   const board =
     space?.boards.find((b) => b.id === space.selected) || space?.boards[0];
+  const previews = useCommentPreviews(cloud?.id, board?.id);
   useEffect(() => {
     setQuery("");
   }, [board?.id]);
@@ -536,6 +539,7 @@ function WorkspaceView({ cloud }: { cloud?: SharedAccess }) {
                           ),
                         ].map(({ card, list }) => (
                           <TaskFile
+                            discuss={cloud ? () => setDiscussion(card) : undefined}
                             readOnly={!writable}
                             key={card.id}
                             card={card}
@@ -752,9 +756,12 @@ function WorkspaceView({ cloud }: { cloud?: SharedAccess }) {
                           ? " matching card"
                           : " matching cards"))}
                 </div>
+                {previews.error && <p className="warning" role="status">{previews.error}</p>}
                 <div className="lanes">
                   {visibleLists.map((l) => (
                     <BoardList
+                      latest={previews.latest}
+                      onDiscuss={cloud ? setDiscussion : undefined}
                       readOnly={!writable}
                       key={l.id}
                       list={l}
@@ -839,7 +846,6 @@ function WorkspaceView({ cloud }: { cloud?: SharedAccess }) {
                   View cover
                 </a>
               )}
-              {cloud && <TaskComments key={edit.existing.id} cloud={cloud} cardId={edit.existing.id} />}
             </Dialog>
           )}
         {edit && writable && (
@@ -857,12 +863,11 @@ function WorkspaceView({ cloud }: { cloud?: SharedAccess }) {
             close={() => setEdit(null)}
             save={save}
             remove={remove}
-          >
-            {cloud && edit.kind === "card" && edit.existing && (
-              <TaskComments key={edit.existing.id} cloud={cloud} cardId={edit.existing.id} />
-            )}
-          </Editor>
+          />
         )}
+        {cloud && discussion && <Dialog title={discussion.title} onClose={() => setDiscussion(null)}>
+          <TaskComments key={discussion.id} cloud={cloud} cardId={discussion.id} update={previews.update} />
+        </Dialog>}
         {summary && board && (
           <Summary
             workspaceId={cloud?.id}

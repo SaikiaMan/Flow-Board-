@@ -25,7 +25,6 @@ export type Fields = {
 };
 export default function Editor({
   target,
-  children,
   orderedBoards,
   canDelete,
   saveError,
@@ -36,7 +35,6 @@ export default function Editor({
   remove,
 }: {
   target: EditTarget;
-  children?: React.ReactNode;
   orderedBoards?: Board[];
   canDelete: boolean;
   saveError: string;
@@ -322,7 +320,6 @@ export default function Editor({
           </div>
         </form>
       )}
-      {!confirm && children}
     </Dialog>
   );
 }
