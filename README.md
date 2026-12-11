@@ -95,7 +95,7 @@ Sample dates are relative to the first visit. The demo is seeded only when the s
 
 ## Enable Gemini summaries
 
-Copy `.env.example` to `.env.local` and set `GEMINI_API_KEY` to a Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey). Restart the dev server. The optional `GEMINI_MODEL` setting selects a model that supports Gemini’s generateContent API and is available to your key. The default is `gemini-2.5-flash`.
+Copy `.env.example` to `.env.local` and set `GEMINI_API_KEY` to a Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey). Restart the dev server. The optional `GEMINI_MODEL` setting selects a model that supports Gemini’s generateContent API and is available to your key. The default is `gemini-3.5-flash-lite`.
 
 The browser calls `POST /api/summary` with the current board and the browser’s local date. The server validates the request and sends Google the board name, task titles, list names, priorities, due dates, and calculated progress and deadline information. A list’s status determines completion, so renaming Done preserves its meaning. The server reads the key from its environment. Keep the key private and leave the `NEXT_PUBLIC_` prefix off.
 
@@ -105,7 +105,7 @@ Missing credentials, provider errors, timeouts, and empty responses produce a me
 
 1. Push this repository to a Git provider connected to your Vercel account.
 2. In Vercel, choose **Add New → Project** and import the repository. Use the repository root and the **Next.js** framework preset. The default install and build commands use the included lockfile and build script.
-3. To enable AI, set `GEMINI_API_KEY` in the project environment variables for each intended environment. Optionally set `GEMINI_MODEL`.
+3. Set `GEMINI_API_KEY` in the Vercel project environment variables for both Preview and Production. The summary route uses this server-side key for visitors. If you previously set `GEMINI_MODEL`, update it to `gemini-3.5-flash-lite` or remove the override to use the default.
 4. Deploy. After changing an environment variable, redeploy so the server function receives the new value.
 5. Open the deployment, edit a card, refresh, and generate a summary. The board works without an API key.
 
